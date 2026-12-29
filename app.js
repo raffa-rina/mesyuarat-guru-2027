@@ -37,8 +37,9 @@ const $=id=>document.getElementById(id);
 const tabs=$("tabs"),dots=$("dots"),activeCard=$("activeCard"),leftCard=$("leftCard"),rightCard=$("rightCard"),carousel=$("carousel");
 let active=0,materials={},loadState="loading",manageMode=false,loading=false,lastLoad=0,toastTimer=null;
 const assetFiles={"logo":{"filename":"logo.webp","cutout":true},"deva":{"filename":"deva.webp","cutout":true},"rohana":{"filename":"rohana.webp","cutout":true},"mazlina":{"filename":"mazlina.webp","cutout":true},"iam":{"filename":"iam.webp","cutout":true},"vasantha":{"filename":"vasantha.webp","cutout":true}};
-const materialFiles={"admin":"pengurusan-dan-pentadbiran.txt","curriculum":"kurikulum.txt","affairs":"hal-ehwal-murid.txt","co":"kokurikulum.txt","afternoon":"pk-petang.txt","other":"lain-lain.txt"};
-const GITHUB_EDIT_BASE="https://github.com/raffa-rina/mesyuarat-guru-2027/edit/main/materials/";
+const materialRows={admin:2,curriculum:3,affairs:4,co:5,afternoon:6,other:7};
+const SHEET_ID="1N-oq_FsHlsYXcjdLlcQQtst5bgdw8Ifcn4Di7WNs01A",SHEET_GID="1512276732";
+const SHEET_EDIT_URL="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/edit?gid="+SHEET_GID;
 function applyTheme(section){document.body.dataset.theme=section.id;for(const key of ["accent","dark","light","mid","bottom","glow","shadow"])document.body.style.setProperty("--"+key,section[key]);document.body.style.setProperty("--text",section.dark);document.querySelector('meta[name="theme-color"]').content=section.light;}
 function setSide(card,section){for(const key of ["accent","dark","mid"])card.style.setProperty("--side-"+key,section[key]);card.replaceChildren();const block=el("span","side-content");block.append(icon(section.icon),el("strong","",section.label));card.append(block);card.setAttribute("aria-label","Pergi ke "+section.label);}
 function notify(message){const toast=$("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),3600);}
@@ -56,12 +57,12 @@ function renderSection(section){
  else if(record?.invalid)area.append(el("p","","Pautan bahan belum sah."));
  else if(!url)area.append(el("p","","Belum ada pautan bahan mesyuarat"));
  const actions=el("div","material-actions");
- if(url)actions.append(anchor("open-material","Buka Bahan Mesyuarat","open",url,"_blank"));
+ if(url&&loadState!=="loading")actions.append(anchor("open-material","Buka Bahan Mesyuarat","open",url,"_blank"));
  if(manageMode){
-  actions.append(anchor(url?"secondary-button":"primary-button",url?"Ubah atau Padam Pautan":"Tambah Pautan Google Drive",url?"edit":"plus",GITHUB_EDIT_BASE+encodeURIComponent(materialFiles[section.id]),"_blank"));
+  actions.append(anchor(url?"secondary-button":"primary-button",url?"Ubah atau Padam Pautan":"Tambah Pautan Google Drive",url?"edit":"plus",SHEET_EDIT_URL+"&range=B"+materialRows[section.id],"_blank"));
  }
  if(actions.childElementCount)area.append(actions);
- if(manageMode)area.append(el("p","manage-note","Dalam GitHub, gantikan kandungan fail dengan satu pautan Google Drive dan pilih Commit changes. Untuk padam, gantikan dengan # Belum ada pautan. Hanya akaun dengan akses tulis repositori boleh menyimpan."));
+ if(manageMode)area.append(el("p","manage-note","Tampal atau kosongkan pautan di sel hijau Google Sheets. Perubahan disimpan secara automatik. Kembali ke laman ini atau tekan Muat semula untuk memuatkan pautan terkini."));
  wrap.append(area);return wrap;
 }
 function renderSession(){
@@ -72,7 +73,7 @@ function renderSession(){
    if(manageMode&&active===0)go(1);else render();
  });
  control.setAttribute("aria-pressed",String(manageMode));
- if(manageMode)panel.append(btn("admin-link","Muat semula",null,()=>loadMaterials()));
+ if(manageMode)panel.append(anchor("admin-link","Google Sheets","edit",SHEET_EDIT_URL,"_blank"),btn("admin-link","Muat semula",null,()=>loadMaterials()));
  panel.append(control);container.append(panel);
 }
 function render(opts={}){const section=sections[active];applyTheme(section);activeCard.setAttribute("aria-labelledby","tab-"+section.id);activeCard.replaceChildren(section.id==="home"?renderHome():renderSection(section));setSide(leftCard,sections[(active+sections.length-1)%sections.length]);setSide(rightCard,sections[(active+1)%sections.length]);Array.from(tabs.children).forEach((b,i)=>{b.setAttribute("aria-selected",String(i===active));b.tabIndex=i===active?0:-1;});Array.from(dots.children).forEach((b,i)=>{b.classList.toggle("active",i===active);b.setAttribute("aria-current",i===active?"true":"false");});if(opts.animate){activeCard.style.setProperty("--enter",(opts.direction>0?"18px":"-18px"));activeCard.classList.remove("enter");void activeCard.offsetWidth;activeCard.classList.add("enter");}if(opts.scrollTab){const current=tabs.children[active];if(current)current.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"});}}
@@ -83,22 +84,47 @@ document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target
 let pointer=null;carousel.addEventListener("pointerdown",e=>{if(e.target.closest("button,a,input"))return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY};});carousel.addEventListener("pointerup",e=>{if(!pointer||pointer.id!==e.pointerId)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.35)go(active+(dx<0?1:-1));});carousel.addEventListener("pointercancel",()=>pointer=null);
 const fullscreen=$("fullscreen");function updateFullscreen(){fullscreen.replaceChildren(icon(document.fullscreenElement?"shrink":"expand"));fullscreen.setAttribute("aria-label",document.fullscreenElement?"Keluar skrin penuh":"Paparan skrin penuh");}if(!document.documentElement.requestFullscreen)fullscreen.hidden=true;else{updateFullscreen();fullscreen.addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{notify("Paparan skrin penuh tidak tersedia pada peranti ini.");}});document.addEventListener("fullscreenchange",updateFullscreen);}
 function checkedDriveUrl(input){try{const u=new URL(String(input).trim());return u.protocol==="https:"&&["drive.google.com","docs.google.com"].includes(u.hostname)&&!u.username&&!u.password&&u.pathname!=="/"&&(!u.port||u.port==="443")?u.href:null;}catch{return null;}}
-function readMaterial(text){
- const clean=String(text).trim();
+function readMaterial(value){
+ const clean=String(value??"").trim();
  if(!clean||clean.startsWith("#"))return {};
  const url=checkedDriveUrl(clean);
  return url?{url}:{invalid:true};
 }
+function readSheetRecords(response){
+ if(response?.status!=="ok"||!Array.isArray(response?.table?.rows))throw new Error("Google Sheets tidak dapat dibaca.");
+ const byLabel=new Map();
+ for(const row of response.table.rows){
+   const label=String(row.c?.[0]?.v??"").trim().toLowerCase();
+   if(label)byLabel.set(label,byLabel.has(label)?{error:true}:readMaterial(row.c?.[1]?.v));
+ }
+ return Object.fromEntries(sections.filter(section=>section.id!=="home").map(section=>[section.id,byLabel.get(section.label.toLowerCase())??{error:true}]));
+}
+function requestSheet(){
+ return new Promise((resolve,reject)=>{
+   const callback="__meetingSheetResponse_"+Date.now();
+   const script=document.createElement("script");
+   const url=new URL("https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq");
+   url.searchParams.set("gid",SHEET_GID);
+   url.searchParams.set("range","A1:B7");
+   url.searchParams.set("headers","1");
+   url.searchParams.set("tqx","out:json;responseHandler:"+callback);
+   url.searchParams.set("_",String(Date.now()));
+   let timer;
+   const cleanup=()=>{clearTimeout(timer);script.remove();delete window[callback];};
+   window[callback]=response=>{cleanup();resolve(response);};
+   script.onerror=()=>{cleanup();reject(new Error("Google Sheets tidak dapat dicapai."));};
+   script.async=true;script.referrerPolicy="no-referrer";script.src=url.href;
+   timer=setTimeout(()=>{cleanup();reject(new Error("Masa menunggu Google Sheets tamat."));},12000);
+   document.head.append(script);
+ });
+}
 async function loadMaterials(){
  if(loading)return;loading=true;lastLoad=Date.now();loadState="loading";render();
- const entries=await Promise.all(Object.entries(materialFiles).map(async([id,file])=>{
-   try{
-    const response=await fetch("./materials/"+encodeURIComponent(file)+"?v="+lastLoad,{cache:"no-store"});
-    if(!response.ok)throw new Error("HTTP "+response.status);
-    return [id,readMaterial(await response.text())];
-   }catch{return [id,{error:true}]}
- }));
- materials=Object.fromEntries(entries);loadState="ready";loading=false;render();
+ try{materials=readSheetRecords(await requestSheet());}
+ catch{materials=Object.fromEntries(Object.keys(materialRows).map(id=>[id,{error:true}]));}
+ finally{loadState="ready";loading=false;render();}
 }
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastLoad>3000)loadMaterials()});
+function refreshOnReturn(){if(document.visibilityState==="visible"&&Date.now()-lastLoad>3000)loadMaterials();}
+document.addEventListener("visibilitychange",refreshOnReturn);
+window.addEventListener("focus",refreshOnReturn);
 render();renderSession();loadMaterials();

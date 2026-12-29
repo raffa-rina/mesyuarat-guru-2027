@@ -2,14 +2,13 @@
 
 Laman awam GitHub Pages dengan tujuh tab, tema dinamik, carousel manual dan bahan mesyuarat Google Drive.
 
-## Pautan bahan mesyuarat
-1. Buka laman dan tekan **Urus bahan**.
-2. Pilih tab berkaitan, kemudian tekan **Tambah Pautan Google Drive** atau **Ubah atau Padam Pautan**.
-3. Log masuk di GitHub sebagai pemilik repositori. Gantikan kandungan fail teks dengan **satu pautan HTTPS Google Drive atau Google Docs**.
-4. Tekan **Commit changes**. Tunggu penerbitan Pages selesai, kembali ke tab laman dan tekan **Muat semula**.
-5. Untuk memadam pautan, gantikan kandungan fail dengan `# Belum ada pautan.` dan commit perubahan.
+## Pengurusan pautan bahan mesyuarat
+1. Buka [Google Sheets](https://docs.google.com/spreadsheets/d/1N-oq_FsHlsYXcjdLlcQQtst5bgdw8Ifcn4Di7WNs01A/edit?gid=1512276732) atau tekan **Urus bahan** pada laman.
+2. Pada tab berkaitan, tekan **Tambah Pautan Google Drive** atau **Ubah atau Padam Pautan** untuk membuka sel yang sepadan.
+3. Isi atau gantikan pautan HTTPS Google Drive/Google Docs dalam sel hijau B2:B7 pada helaian Pautan. Untuk memadam pautan, kosongkan sel. Kekalkan nama bahagian dalam lajur A.
+4. Tunggu Google Sheets menyimpan perubahan secara automatik. Kembali ke laman dan tekan **Muat semula** jika pautan belum dikemas kini.
 
-Guru lain boleh membuka laman dan bahan tanpa akaun GitHub, tertakluk pada kebenaran perkongsian fail Google Drive. Butang pengurusan hanya membuka penyunting GitHub; akses tulis ke repositori sebenar dikawal oleh GitHub. Tiada kata laluan, token atau log masuk MOE disimpan dalam laman. Pautan yang dimasukkan boleh dilihat oleh orang awam; semak akses bahan Drive sebelum berkongsi.
+Laman membaca Google Sheets dengan akses awam Viewer; hanya akaun yang diberi hak Editor/Owner dalam Google Sheets boleh mengubah pautan. Guru tidak memerlukan akaun GitHub untuk membuka laman, tetapi akses bahan Google Drive masih mengikut kebenaran setiap fail/folder. Pautan yang dimasukkan boleh dibaca orang awam. Tiada kata laluan atau token disimpan dalam laman.
 
 ## Penghosan
-GitHub Pages: Deploy from a branch, main, / (root). Semua aset dan fail bahan dimuat melalui laluan relatif.
+GitHub Pages: Deploy from a branch, main, / (root). Semua aset dimuat melalui laluan relatif. Fail lama dalam materials/ tidak digunakan kerana sumber pautan ialah Google Sheets.
