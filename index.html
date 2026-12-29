@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b4e9db">
+  <meta name="description" content="Paparan Mesyuarat Guru Bil. 1 Tahun 2027, SMK Convent Klang.">
+  <title>MESYUARAT GURU BIL. 1/2027 | SMK Convent Klang</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body data-theme="home">
+  <div class="background" aria-hidden="true">
+    <div class="aurora a1"></div><div class="aurora a2"></div><div class="wave wave-a"></div><div class="wave wave-b"></div><div class="bottom-wave"></div>
+  </div>
+  <div class="app-shell">
+    <header class="topbar">
+      <nav class="glass-tabs" id="tabs" role="tablist" aria-label="Bahagian mesyuarat"></nav>
+    </header>
+    <main class="main" id="main">
+      <div class="carousel" id="carousel" aria-label="Paparan mesyuarat">
+        <button class="side-card side-left" id="leftCard" type="button" aria-label="Elemen sebelumnya"></button>
+        <section class="center-card" id="activeCard" aria-live="polite" role="tabpanel" tabindex="0" aria-labelledby="tab-home"></section>
+        <button class="side-card side-right" id="rightCard" type="button" aria-label="Elemen seterusnya"></button>
+        <button class="arrow arrow-left" id="prev" type="button" aria-label="Sebelumnya"></button>
+        <button class="arrow arrow-right" id="next" type="button" aria-label="Seterusnya"></button>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="dots" id="dots" aria-label="Pilih elemen"></div>
+      <div class="footer-actions">
+        <button class="utility" type="button" id="fullscreen" aria-label="Paparan skrin penuh"></button>
+        <div id="sessionControl"></div>
+      </div>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript>Laman ini memerlukan JavaScript untuk paparan carousel.</noscript>
+</body>
+</html>
