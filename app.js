@@ -1,6 +1,6 @@
 "use strict";
 const sections = [
-  {id:"home",label:"Muka Depan",icon:"home",accent:"#148c6c",dark:"#07523f",light:"#d9f4ea",mid:"#82cfb3",bottom:"#a8e7dd",glow:"#f5fff7",shadow:"#165e52"},
+  {id:"home",label:"Utama",icon:"home",accent:"#148c6c",dark:"#07523f",light:"#d9f4ea",mid:"#82cfb3",bottom:"#a8e7dd",glow:"#f5fff7",shadow:"#165e52"},
   {id:"admin",label:"Pengurusan dan Pentadbiran",icon:"network",accent:"#2468be",dark:"#123e7f",light:"#d7eafa",mid:"#87b7e6",bottom:"#bad9ed",glow:"#f1f9ff",shadow:"#235d94"},
   {id:"curriculum",label:"Kurikulum",icon:"book",accent:"#8050bd",dark:"#4a237c",light:"#e9def8",mid:"#bfa4ed",bottom:"#ded3f6",glow:"#f8f1ff",shadow:"#6742a0"},
   {id:"affairs",label:"Hal Ehwal Murid",icon:"users",accent:"#0b9b9c",dark:"#075b60",light:"#d3f3f0",mid:"#77d2d1",bottom:"#b5e9e3",glow:"#f0fffc",shadow:"#167e83"},
