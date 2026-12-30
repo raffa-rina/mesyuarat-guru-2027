@@ -35,11 +35,11 @@ function btn(cls,label,iconName,handler){const b=el("button",cls);b.type="button
 function anchor(cls,label,iconName,href,target){const a=el("a",cls);a.href=href;if(target){a.target=target;a.rel="noopener noreferrer";}if(iconName)a.append(icon(iconName));a.append(el("span","",label));return a;}
 const $=id=>document.getElementById(id);
 const tabs=$("tabs"),dots=$("dots"),activeCard=$("activeCard"),leftCard=$("leftCard"),rightCard=$("rightCard"),carousel=$("carousel");
-let active=0,materials={},loadState="loading",manageMode=false,loading=false,lastLoad=0,toastTimer=null;
+let active=0,materials={},loadState="loading",loading=false,lastLoad=0,toastTimer=null;
 const assetFiles={"logo":{"filename":"logo.webp","cutout":true},"deva":{"filename":"deva.webp","cutout":true},"rohana":{"filename":"rohana.webp","cutout":true},"mazlina":{"filename":"mazlina.webp","cutout":true},"iam":{"filename":"iam.webp","cutout":true},"vasantha":{"filename":"vasantha.webp","cutout":true}};
 const materialRows={admin:2,curriculum:3,affairs:4,co:5,afternoon:6,other:7};
 const SHEET_ID="1N-oq_FsHlsYXcjdLlcQQtst5bgdw8Ifcn4Di7WNs01A",SHEET_GID="1512276732";
-const SHEET_EDIT_URL="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/edit?gid="+SHEET_GID;
+const ADMIN_FOLDER_URL="https://drive.google.com/drive/folders/1ahRkHJ_IbEdfd6uRhs6H9IKe8P8vPvMc";
 function applyTheme(section){document.body.dataset.theme=section.id;for(const key of ["accent","dark","light","mid","bottom","glow","shadow"])document.body.style.setProperty("--"+key,section[key]);document.body.style.setProperty("--text",section.dark);document.querySelector('meta[name="theme-color"]').content=section.light;}
 function setSide(card,section){for(const key of ["accent","dark","mid"])card.style.setProperty("--side-"+key,section[key]);card.replaceChildren();const block=el("span","side-content");block.append(icon(section.icon),el("strong","",section.label));card.append(block);card.setAttribute("aria-label","Pergi ke "+section.label);}
 function notify(message){const toast=$("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),3600);}
@@ -58,22 +58,14 @@ function renderSection(section){
  else if(!url)area.append(el("p","","Belum ada pautan bahan mesyuarat"));
  const actions=el("div","material-actions");
  if(url&&loadState!=="loading")actions.append(anchor("open-material","Buka Bahan Mesyuarat","open",url,"_blank"));
- if(manageMode){
-  actions.append(anchor(url?"secondary-button":"primary-button",url?"Ubah atau Padam Pautan":"Tambah Pautan Google Drive",url?"edit":"plus",SHEET_EDIT_URL+"&range=B"+materialRows[section.id],"_blank"));
- }
  if(actions.childElementCount)area.append(actions);
- if(manageMode)area.append(el("p","manage-note","Tampal atau kosongkan pautan di sel hijau Google Sheets. Perubahan disimpan secara automatik. Kembali ke laman ini atau tekan Muat semula untuk memuatkan pautan terkini."));
  wrap.append(area);return wrap;
 }
 function renderSession(){
  const container=$("sessionControl");container.replaceChildren();
  const panel=el("div","admin-panel");
- const control=btn("admin-link",manageMode?"Tutup pengurusan":"Urus bahan","lock",()=>{
-   manageMode=!manageMode;renderSession();
-   if(manageMode&&active===0)go(1);else render();
- });
- control.setAttribute("aria-pressed",String(manageMode));
- if(manageMode)panel.append(anchor("admin-link","Google Sheets","edit",SHEET_EDIT_URL,"_blank"),btn("admin-link","Muat semula",null,()=>loadMaterials()));
+ const control=anchor("admin-link","Urus bahan","lock",ADMIN_FOLDER_URL,"_blank");
+ control.title="Ruang pengurusan terhad kepada pemilik. Log masuk dengan akaun Google yang dibenarkan.";
  panel.append(control);container.append(panel);
 }
 function render(opts={}){const section=sections[active];applyTheme(section);activeCard.setAttribute("aria-labelledby","tab-"+section.id);activeCard.replaceChildren(section.id==="home"?renderHome():renderSection(section));setSide(leftCard,sections[(active+sections.length-1)%sections.length]);setSide(rightCard,sections[(active+1)%sections.length]);Array.from(tabs.children).forEach((b,i)=>{b.setAttribute("aria-selected",String(i===active));b.tabIndex=i===active?0:-1;});Array.from(dots.children).forEach((b,i)=>{b.classList.toggle("active",i===active);b.setAttribute("aria-current",i===active?"true":"false");});if(opts.animate){activeCard.style.setProperty("--enter",(opts.direction>0?"18px":"-18px"));activeCard.classList.remove("enter");void activeCard.offsetWidth;activeCard.classList.add("enter");}if(opts.scrollTab){const current=tabs.children[active];if(current)current.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"});}}
